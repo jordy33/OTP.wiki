@@ -14,5 +14,41 @@ mv mexico.pbf otp
 cd ..
 sudo sudo apt-get install openjdk-8-jre
 java -version
-java -Xmx2G -jar otp-1.3.0-shaded.jar --build /home/wsgi/otp --inMemory
+java -Xmx7G -jar otp-1.3.0-shaded.jar --build /home/wsgi/otp --inMemory
 ```
+
+### Installing supervisor
+```
+sudo apt-get -y install supervisor
+sudo systemctl enable supervisor
+sudo systemctl start supervisor
+```
+
+### Change to /etc/supervisor/conf.d
+
+Create file otp.conf
+```
+[supervisord]
+logfile=otp.log
+loglevel=debug
+nodaemon=true
+
+[program:otp]
+command=/usr/bin/java -Xmx7G -jar otp-1.3.0-shaded.jar --build /home/wsgi/otp --inMemory
+directory= /home/wsgi
+autostart=true
+autorestart=true
+startretries=3
+```
+
+### Start Service
+```
+sudo supervisorctl 
+```
+Inside the following commands
+```
+reload
+status
+```
+
+
