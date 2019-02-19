@@ -14,5 +14,5 @@ mv mexico.pbf otp
 cd ..
 sudo sudo apt-get install openjdk-8-jre
 java -version
-java -Xmx1G -jar otp-1.3.0-shaded.jar --build /home/wsgi/otp --inMemory
+java -Xmx2G -jar otp-1.3.0-shaded.jar --build /home/wsgi/otp --inMemory
 ```
