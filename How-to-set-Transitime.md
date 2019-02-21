@@ -11,7 +11,54 @@ export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
 Install Maven
 ```
 sudo apt-get update && apt-get upgrade
+sudo apt-get install openjdk-8-jdk
 sudo apt-get -y install maven
-export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
+```
+Test Maven install
+```
 mvn --version
+```
+It should Reply:
+```
+Apache Maven 3.3.9
+Maven home: /usr/share/maven
+Java version: 1.8.0_191, vendor: Oracle Corporation
+Java home: /usr/lib/jvm/java-8-openjdk-amd64/jre
+Default locale: en_US, platform encoding: UTF-8
+OS name: "linux", version: "4.4.0-1075-aws", arch: "amd64", family: "unix"
+```
+### Compile Transitime:
+```
+sudo git clone https://github.com/TheTransitClock/transitime.git
+cd transitime
+# to Compile all the project
+mvn install -DskipTests
+```
+It should reply:
+```
+[INFO]                                                                         
+[INFO] ------------------------------------------------------------------------
+[INFO] Building transitclock 2.0.0-SNAPSHOT
+[INFO] ------------------------------------------------------------------------
+[INFO] 
+[INFO] --- maven-install-plugin:2.5.2:install (default-install) @ transitclock ---
+[INFO] Installing /home/wsgi/transitime/pom.xml to /root/.m2/repository/TheTransitClock/transitclock/2.0.0-SNAPSHOT/transitclock-2.0.0-SNAPSHOT.pom
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary:
+[INFO] 
+[INFO] transitclockBarefootClient ......................... SUCCESS [  7.867 s]
+[INFO] transitclockTraccarClient .......................... SUCCESS [ 10.764 s]
+[INFO] transitclockCore ................................... SUCCESS [01:34 min]
+[INFO] transitclockApi .................................... SUCCESS [  9.170 s]
+[INFO] transitclockWebapp ................................. SUCCESS [  3.328 s]
+[INFO] transitclockQuickStart ............................. SUCCESS [ 22.666 s]
+[INFO] transitclock ....................................... SUCCESS [  0.002 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time: 02:28 min
+[INFO] Finished at: 2019-02-21T23:51:51+00:00
+[INFO] Final Memory: 140M/812M
+[INFO] ------------------------------------------------------------------------
+
 ```
