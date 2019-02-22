@@ -88,7 +88,7 @@ Restart Postgres
 ```
 sudo service postgresql restart
 ```
-Check if works 👍 
+Check if works: 👍  
 ```
 export PGPASSWORD=transitclock
 psql -U postgres -c "SELECT EXTRACT(DAY FROM TIMESTAMP '2001-02-16 20:38:40');"
