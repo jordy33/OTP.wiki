@@ -33,8 +33,7 @@ OS name: "linux", version: "4.4.0-1075-aws", arch: "amd64", family: "unix"
 
 ### Requirements
 ```
-sudo apt-get update \
-	&& apt-get install -y postgresql-client \
+sudo apt-get update \	
 	&& apt-get install -y git-core \
 	&& apt-get install -y vim
 ```
