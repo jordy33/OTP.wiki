@@ -38,7 +38,7 @@ sudo apt-get install -y git-core \
 ```
 ### Install Tomcat
 ```
-export TOMCAT_TGZ_URL=https://archive.apache.org/dist/tomcat/tomcat-$TOMCAT_MAJOR/v$TOMCAT_VERSION/bin/apache-tomcat-$TOMCAT_VERSION.tar.gz
+export TOMCAT_TGZ_URL=https://archive.apache.org/dist/tomcat/tomcat-8/v8.0.43/bin/apache-tomcat-8.0.43.tar.gz
 cd /tmp
 curl -fSL "$TOMCAT_TGZ_URL" -o tomcat.tar.gz
 sudo mkdir /usr/local/tomcat
