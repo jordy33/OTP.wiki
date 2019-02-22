@@ -65,6 +65,34 @@ sudo apt-get install postgresql-9.6
 sudo apt-get install -y postgresql-client
 sudo -u postgres psql
 ```
+Setup password for postgres:
+```
+postgres=# \password
+Enter new password: transitclock
+Enter it again: transitclock
+postgres=# \q
+```
+### Change postgress access:
+```
+sudo vim /etc/postgresql/9.6/main/pg_hba.conf
+```
+Change:
+```
+local   all             postgres                                peer
+```
+by:
+```
+local   all             postgres                                md5
+```
+Restart Postgres
+```
+sudo service postgresql restart
+```
+Check if works 👍 
+```
+export PGPASSWORD=transitclock
+psql -U postgres -c "SELECT EXTRACT(DAY FROM TIMESTAMP '2001-02-16 20:38:40');"
+```
 ### Installing json parser so we can read API key for CreateAPIKey output
 ```
 cd /tmp
