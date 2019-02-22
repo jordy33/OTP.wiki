@@ -119,4 +119,9 @@ sudo mkdir /usr/local/transitclock/test/config
 cd ~/transitime/transitclock/target
 sudo cp *.jar /usr/local/transitclock/
 cd ~/transitime/transitclockApi/target
+sudo cp api.war  /usr/local/tomcat/webapps/.
+cd ~/transitime/transitclockWebapp/target
+sudo cp web.war /usr/local/tomcat/webapps/.
+cd ~/transitime/transitclock/target/classes
+sudo cp ddl_postgres*.sql /usr/local/transitclock/db
 ```
