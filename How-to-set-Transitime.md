@@ -25,8 +25,46 @@ Java home: /usr/lib/jvm/java-8-openjdk-amd64/jre
 Default locale: en_US, platform encoding: UTF-8
 OS name: "linux", version: "4.4.0-1075-aws", arch: "amd64", family: "unix"
 ```
+
+
+
+### Requirements
+```
+sudo apt-get update \
+	&& apt-get install -y postgresql-client \
+	&& apt-get install -y git-core \
+	&& apt-get install -y vim
+```
+### Install Tomcat
+```
+export TOMCAT_TGZ_URL=https://archive.apache.org/dist/tomcat/tomcat-$TOMCAT_MAJOR/v$TOMCAT_VERSION/bin/apache-tomcat-$TOMCAT_VERSION.tar.gz
+cd /tmp
+curl -fSL "$TOMCAT_TGZ_URL" -o tomcat.tar.gz
+sudo mkdir /usr/local/tomcat
+sudo tar -xvf tomcat.tar.gz --strip-components=1 -C /usr/local/tomcat
+cd /usr/local/tomcat/bin
+sudo ./startup.sh 
+```
+### Install Posgres
+```
+sudo add-apt-repository "deb http://apt.postgresql.org/pub/repos/apt/ $(lsb_release -sc)-pgdg main"
+wget -q -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -
+sudo apt-get update
+sudo apt-get install postgresql-9.6
+sudo apt-get install -y postgresql-client
+sudo -u postgres psql
+```
+### Install json parser so we can read API key for CreateAPIKey output
+```
+cd /tmp
+wget http://stedolan.github.io/jq/download/linux64/jq
+chmod +x ./jq
+sudo cp jq /usr/bin/
+```
+
 ### Compile Transitime:
 ```
+cd ~
 sudo git clone https://github.com/TheTransitClock/transitime.git
 cd transitime
 # to Compile all the project
@@ -60,25 +98,25 @@ It should reply:
 [INFO] ------------------------------------------------------------------------
 
 ```
+
 ### Location of files:
 ```
 /usr/local is a place where software usable by all users can be installed by an administrator.
 ```
-
-### Requirements
+### Create directories for app
 ```
-sudo apt-get update \
-	&& apt-get install -y postgresql-client \
-	&& apt-get install -y git-core \
-	&& apt-get install -y vim
+sudo mkdir /usr/local/transitclock
+sudo mkdir /usr/local/transitclock/db
+sudo mkdir /usr/local/transitclock/config
+sudo mkdir /usr/local/transitclock/logs
+sudo mkdir /usr/local/transitclock/cache
+sudo mkdir /usr/local/transitclock/data
+sudo mkdir /usr/local/transitclock/test
+sudo mkdir /usr/local/transitclock/test/config
 ```
-
-### Install Posgres
+### Copy Compiled jars to final app directories
 ```
-sudo add-apt-repository "deb http://apt.postgresql.org/pub/repos/apt/ $(lsb_release -sc)-pgdg main"
-wget -q -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -
-sudo apt-get update
-sudo apt-get install postgresql-9.6
-sudo apt-get install -y postgresql-client
-sudo -u postgres psql
+cd ~/transitime/transitclock/target
+sudo cp *.jar /usr/local/transitclock/
+cd ~/transitime/transitclockApi/target
 ```
