@@ -144,25 +144,25 @@ It should reply:
 ```
 ### Create directories for app
 ```
-sudo mkdir /usr/local/transitclock
-sudo mkdir /usr/local/transitclock/db
-sudo mkdir /usr/local/transitclock/config
-sudo mkdir /usr/local/transitclock/logs
-sudo mkdir /usr/local/transitclock/cache
-sudo mkdir /usr/local/transitclock/data
-sudo mkdir /usr/local/transitclock/test
-sudo mkdir /usr/local/transitclock/test/config
+sudo mkdir ~/transitclock
+sudo mkdir ~/transitclock/db
+sudo mkdir ~/transitclock/config
+sudo mkdir ~/transitclock/logs
+sudo mkdir ~/transitclock/cache
+sudo mkdir ~/transitclock/data
+sudo mkdir ~/transitclock/test
+sudo mkdir ~/transitclock/test/config
 ```
 ### Copy Compiled jars to final app directories
 ```
 cd ~/transitime/transitclock/target
-sudo cp *.jar /usr/local/transitclock/
+sudo cp *.jar ~/transitclock/
 cd ~/transitime/transitclockApi/target
 sudo cp api.war  /usr/local/tomcat/webapps/.
 cd ~/transitime/transitclockWebapp/target
 sudo cp web.war /usr/local/tomcat/webapps/.
 cd ~/transitime/transitclock/target/classes
-sudo cp ddl_postgres*.sql /usr/local/transitclock/db
+sudo cp ddl_postgres*.sql ~/transitclock/db
 ```
 Postgress parameters:
 ```
@@ -176,4 +176,11 @@ psql \
 By example:
 ```
 psql -h "127.0.0.1" -p "5432" -U postgres -c "SELECT EXTRACT(DAY FROM TIMESTAMP '2001-02-16 20:38:40');"
+```
+
+### Generate Schemes
+```
+cd ~/transitclock/
+sudo java -jar ./SchemaGenerator.jar -p org.transitime.db.structs -o /usr/local/transitclock/db
+
 ```
