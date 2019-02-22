@@ -72,3 +72,13 @@ sudo apt-get update \
 	&& apt-get install -y git-core \
 	&& apt-get install -y vim
 ```
+
+### Install Posgres
+```
+sudo add-apt-repository "deb http://apt.postgresql.org/pub/repos/apt/ $(lsb_release -sc)-pgdg main"
+wget -q -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -
+sudo apt-get update
+sudo apt-get install postgresql-9.6
+sudo apt-get install -y postgresql-client
+sudo -u postgres psql
+```
