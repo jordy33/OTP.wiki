@@ -1,4 +1,5 @@
 ### How to set Transitime
+
 Edit ~/.bashrc
 ```
 export LC_CTYPE=en_US.UTF-8
@@ -29,14 +30,13 @@ Default locale: en_US, platform encoding: UTF-8
 OS name: "linux", version: "4.4.0-1075-aws", arch: "amd64", family: "unix"
 ```
 
-
-
 ### Requirements
 ```
 sudo apt-get install -y git-core \
 && apt-get install -y vim
 ```
-### Install Tomcat
+
+### Installing Tomcat
 ```
 export TOMCAT_TGZ_URL=https://archive.apache.org/dist/tomcat/tomcat-8/v8.0.43/bin/apache-tomcat-8.0.43.tar.gz
 cd /tmp
@@ -50,7 +50,7 @@ You should navigate to tomcat
 ```
 http://localhost:8080/
 ```
-### Install Posgres
+### Installing Posgres
 ```
 sudo add-apt-repository "deb http://apt.postgresql.org/pub/repos/apt/ $(lsb_release -sc)-pgdg main"
 wget -q -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -
@@ -59,7 +59,7 @@ sudo apt-get install postgresql-9.6
 sudo apt-get install -y postgresql-client
 sudo -u postgres psql
 ```
-### Install json parser so we can read API key for CreateAPIKey output
+### Installing json parser so we can read API key for CreateAPIKey output
 ```
 cd /tmp
 wget http://stedolan.github.io/jq/download/linux64/jq
