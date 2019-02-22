@@ -184,3 +184,12 @@ cd ~/transitclock/
 sudo java -jar ./SchemaGenerator.jar -p org.transitime.db.structs -o /usr/local/transitclock/db
 
 ```
+
+### Create Postgres Database and Tables with previously Schemes
+```
+sudo -u postgres psql
+create rtp
+\q
+sudo -u postgres psql -d rtp -f ./ddl_postgres_org_transitime_db_structs.sql
+sudo -u postgres psql -d rtp -f ./ddl_postgres_org_transitime_db_webstructs.sql
+```
