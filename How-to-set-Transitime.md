@@ -164,3 +164,16 @@ sudo cp web.war /usr/local/tomcat/webapps/.
 cd ~/transitime/transitclock/target/classes
 sudo cp ddl_postgres*.sql /usr/local/transitclock/db
 ```
+Postgress parameters:
+```
+psql \
+	-h "Host" \
+	-p "port" \
+	-U "user" \
+	-d "database" \
+	-c "command"
+```
+By example:
+```
+psql -h "127.0.0.1" -p "5432" -U postgres -c "SELECT EXTRACT(DAY FROM TIMESTAMP '2001-02-16 20:38:40');"
+```
