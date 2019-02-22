@@ -60,3 +60,15 @@ It should reply:
 [INFO] ------------------------------------------------------------------------
 
 ```
+### Location of files:
+```
+/usr/local is a place where software usable by all users can be installed by an administrator.
+```
+
+### Requirements
+```
+sudo apt-get update \
+	&& apt-get install -y postgresql-client \
+	&& apt-get install -y git-core \
+	&& apt-get install -y vim
+```
