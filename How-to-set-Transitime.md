@@ -73,7 +73,7 @@ cd ~
 sudo git clone https://github.com/TheTransitClock/transitime.git
 cd transitime
 # to Compile all the project
-mvn install -DskipTests
+sudo mvn install -DskipTests
 ```
 It should reply:
 ```
