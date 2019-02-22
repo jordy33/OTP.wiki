@@ -1,17 +1,20 @@
 ### How to set Transitime
-
-Installing Maven (**Java Development Kit** must be installed)
-```
-sudo apt-get update && apt-get upgrade
-sudo apt-get install openjdk-8-jdk
-sudo apt-get -y install maven
-```
 Edit ~/.bashrc
 ```
 export LC_CTYPE=en_US.UTF-8
 export LC_ALL=en_US.UTF-8
 export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
 ```
+_Restart session_
+
+Installing Maven (**Java Development Kit** must be installed)
+```
+sudo apt-get update 
+sudo apt-get upgrade
+sudo apt-get install openjdk-8-jdk
+sudo apt-get -y install maven
+```
+
 Test Maven install
 ```
 mvn --version
