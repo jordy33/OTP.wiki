@@ -1,9 +1,9 @@
 ### Requirements
-Model	vCPU*	CPU Credits / hour
-Mem (GiB)	 Storage
-Network Performance
-t2.small	1	12	2	EBS-Only
-Low to Moderate
+Model	vCPU:	t2.small
+CPU Credits / hour:   12
+Mem (GiB):  2
+Storage  : 8Gb
+
 ### How to set Transitime
 
 Edit ~/.bashrc
