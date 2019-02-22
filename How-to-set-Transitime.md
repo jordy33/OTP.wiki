@@ -46,6 +46,10 @@ sudo tar -xvf tomcat.tar.gz --strip-components=1 -C /usr/local/tomcat
 cd /usr/local/tomcat/bin
 sudo ./startup.sh 
 ```
+You should navigate to tomcat
+```
+http://localhost:8080/
+```
 ### Install Posgres
 ```
 sudo add-apt-repository "deb http://apt.postgresql.org/pub/repos/apt/ $(lsb_release -sc)-pgdg main"
