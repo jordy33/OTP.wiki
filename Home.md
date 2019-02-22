@@ -2,5 +2,6 @@ Welcome to the OTP wiki!
 
 1. Components Tutorial [[Here](https://github.com/jordy33/OTP/wiki/Components-Tutorial)] 
 2. How to setup Open Trip Planner software [[Here](https://github.com/jordy33/OTP/wiki/Setup)] 
+3. How to setup Transit Time [[here](https://github.com/jordy33/OTP/wiki/How-to-set-Transitime)]
 
 
