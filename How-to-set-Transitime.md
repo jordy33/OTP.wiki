@@ -111,11 +111,7 @@ It should reply:
 
 ```
 
-### Location of files:
-```
-/usr/local is a place where software usable by all users can be installed by an administrator.
-```
-### Create directories for app
+### Creating directories for the app
 ```
 mkdir ~/transitclock
 mkdir ~/transitclock/db
@@ -338,8 +334,11 @@ Insert the Following:
 
 </configuration>
 ```
-### Copy /home/wsgi/transitclock/data/gtfs_hart_old.zip
-
+### Downloading GTFS File
+```
+cd ~/transitclock/data
+wget  http://www.gohart.org/google/google_transit.zip
+```
 ### Processing GTFSFile
 ```
 cd ~/transitclock
@@ -350,6 +349,6 @@ java \
 -Dtransitclock.configFiles=/home/wsgi/transitclock/config/transitclockConfig.xml  \
 -Dlogback.configurationFile=/home/wsgi/transitclock/config/logbackGtfs.xml \
 -jar ./GtfsFileProcessor.jar \
--gtfsZipFileName /home/wsgi/transitclock/data/gtfs_hart_old.zip \
+-gtfsZipFileName /home/wsgi/transitclock/data/google_transit.zip \
 -maxTravelTimeSegmentLength 400
 ```
