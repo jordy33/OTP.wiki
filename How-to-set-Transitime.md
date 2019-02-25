@@ -194,9 +194,9 @@ sudo -u postgres psql -d rtp -f ./ddl_postgres_org_transitime_db_structs.sql
 sudo -u postgres psql -d rtp -f ./ddl_postgres_org_transitime_db_webstructs.sql
 ```
 ### Import GTFS static data using processGTFSFile.jar
-
-Create transitclockConfig.xml in ~/transitclock/config
-
+``
+sudo vim  ~/transitclock/config/transitclockConfig.xml
+```
 Insert the Following:
 ```
 <?xml version="1.0" encoding="UTF-8"?>
