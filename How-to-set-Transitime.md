@@ -56,43 +56,16 @@ You should navigate to tomcat
 ```
 http://localhost:8080/
 ```
-### Installing Posgres
+### Installing MySQL
 ```
-sudo add-apt-repository "deb http://apt.postgresql.org/pub/repos/apt/ $(lsb_release -sc)-pgdg main"
-wget -q -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -
-sudo apt-get update
-sudo apt-get install postgresql-9.6
-sudo apt-get install -y postgresql-client
-sudo -u postgres psql
+sudo apt install mysql-server
 ```
-Setup password for postgres:
+Creating User
 ```
-postgres=# \password
-Enter new password: transitclock
-Enter it again: transitclock
-postgres=# \q
+CREATE USER 'gpscontrol'@'localhost' IDENTIFIED BY 'qazwsxedc';
+GRANT ALL PRIVILEGES ON * . * TO 'gpscontrol'@'localhost';
 ```
-### Change postgress access:
-```
-sudo vim /etc/postgresql/9.6/main/pg_hba.conf
-```
-Change:
-```
-local   all             postgres                                peer
-```
-by:
-```
-local   all             postgres                                md5
-```
-Restart Postgres
-```
-sudo service postgresql restart
-```
-Check if works: 👍  
-```
-export PGPASSWORD=transitclock
-psql -U postgres -c "SELECT EXTRACT(DAY FROM TIMESTAMP '2001-02-16 20:38:40');"
-```
+
 ### Installing json parser so we can read API key for CreateAPIKey output
 ```
 cd /tmp
@@ -104,10 +77,10 @@ sudo cp jq /usr/bin/
 ### Compile Transitime:
 ```
 cd ~
-sudo git clone https://github.com/TheTransitClock/transitime.git
+git clone https://github.com/TheTransitClock/transitime.git
 cd transitime
 # to Compile all the project
-sudo mvn install -DskipTests
+mvn install -DskipTests
 ```
 It should reply:
 ```
@@ -144,54 +117,45 @@ It should reply:
 ```
 ### Create directories for app
 ```
-sudo mkdir ~/transitclock
-sudo mkdir ~/transitclock/db
-sudo mkdir ~/transitclock/config
-sudo mkdir ~/transitclock/logs
-sudo mkdir ~/transitclock/cache
-sudo mkdir ~/transitclock/data
-sudo mkdir ~/transitclock/test
-sudo mkdir ~/transitclock/test/config
+mkdir ~/transitclock
+mkdir ~/transitclock/db
+mkdir ~/transitclock/config
+mkdir ~/transitclock/logs
+mkdir ~/transitclock/cache
+mkdir ~/transitclock/data
+mkdir ~/transitclock/test
+mkdir ~/transitclock/test/config
 ```
 ### Copy Compiled jars to final app directories
 ```
 cd ~/transitime/transitclock/target
-sudo cp *.jar ~/transitclock/
+cp *.jar ~/transitclock/
 cd ~/transitime/transitclockApi/target
 sudo cp api.war  /usr/local/tomcat/webapps/.
 cd ~/transitime/transitclockWebapp/target
 sudo cp web.war /usr/local/tomcat/webapps/.
-cd ~/transitime/transitclock/target/classes
-sudo cp ddl_postgres*.sql ~/transitclock/db
-```
-Postgress parameters:
-```
-psql \
-	-h "Host" \
-	-p "port" \
-	-U "user" \
-	-d "database" \
-	-c "command"
-```
-By example:
-```
-psql -h "127.0.0.1" -p "5432" -U postgres -c "SELECT EXTRACT(DAY FROM TIMESTAMP '2001-02-16 20:38:40');"
+
 ```
 
 ### Generate Schemes
 ```
 cd ~/transitclock/
-sudo java -jar ./SchemaGenerator.jar -p org.transitime.db.structs -o ~/transitclock/db
+sudo java -jar SchemaGenerator.jar -o /tmp -p org.transitclock.db.structs
+sudo java -jar SchemaGenerator.jar -o /tmp -p org.transitclock.db.webstructs
+cd db
+cp /tmp/*.sql .
 
 ```
-
-### Create Postgres Database and Tables with previously Schemes
+### Creating MySQL Database 
+mysql -u gpscontrol -p
 ```
-sudo -u postgres psql
-CREATE DATABASE gohart;
-\q
-sudo -u postgres psql -d gohart -f ./ddl_postgres_org_transitime_db_structs.sql
-sudo -u postgres psql -d gohart -f ./ddl_postgres_org_transitime_db_webstructs.sql
+create database gohart;
+```
+### Creating Tables with previously Schemes
+```
+cd ~/transitclock/db
+mysql -u gpscontrol -p -D gohart < ddl_mysql_org_transitclock_db_structs.sql 
+mysql -u gpscontrol -p -D gohart < ddl_mysql_org_transitclock_db_webstructs.sql 
 ```
 ### Importing GTFS static data using processGTFSFile.jar
 
@@ -204,160 +168,59 @@ Insert the Following:
 ```
 <?xml version="1.0" encoding="UTF-8"?>
 <transitime>
-    <modules>
-        <!-- <optionalModulesList>org.transitime.core.schedBasedPreds.SchedBasedPredsModule;org.transitime.avl.GtfsRealtimeModule</optionalModulesList> -->
-        <!-- GtfsRealtimeModule read a GTFS vehicle location feed as the source of AVL data. -->
-        <!-- PredictionAccuracyModule is used to store the transiTime prediction and record their accuracy. Look in class for comments explaining detail. -->
-        <!-- GTFSRealtimePredictionAccuracyModule is used to store an alternative source of predictions and again record there accuracy based on actual arrival/departure times -->
-        <optionalModulesList>org.transitime.avl.GtfsRealtimeModule;org.transitime.core.predAccuracy.PredictionAccuracyModule;org.transitime.core.predAccuracy.gtfsrt.GTFSRealtimePredictionAccuracyModule</optionalModulesList>
+ <modules>
+        <optionalModulesList>org.transitclock.avl.GtfsRealtimeModule</optionalModulesList>
     </modules>
-    <gtfs>
-    	<routeIdFilterRegEx>2</routeIdFilterRegEx>
-    </gtfs>
-    <predAccuracy>
-    	<pollingRateMsec>240000</pollingRateMsec>
-    	<!-- This value is used by GTFSRealtimePredictionAccuracyModule to pick up feed to compare against transitime feed -->
-    	<gtfsTripUpdateUrl>http://realtime.prod.obahart.org:8088/trip-updates</gtfsTripUpdateUrl>
-    </predAccuracy>
-
-    <autoBlockAssigner>
-		<autoAssignerEnabled>true</autoAssignerEnabled>
-		<ignoreAvlAssignments>false</ignoreAvlAssignments>
-		<allowableEarlySeconds>600</allowableEarlySeconds>
-		<allowableLateSeconds>600</allowableLateSeconds>
-    </autoBlockAssigner>
+    <autoBlockAssigner><autoAssignerEnabled>true</autoAssignerEnabled></autoBlockAssigner>
     <core>
-    	<predictionGeneratorClass>org.transitime.core.predictiongenerator.kalman.KalmanPredictionGeneratorImpl</predictionGeneratorClass>
-    	<maxDistanceFromSegment>30000</maxDistanceFromSegment>
-    	<holdingTimeGeneratorClass></holdingTimeGeneratorClass>
+        <agencyId>02</agencyId>
     </core>
     <avl>
-        <!-- URL for GTFS realtime vechicle location stream. Changed name in versions do use both for the moment. -->
         <gtfsRealtimeFeedURI>http://realtime.prod.obahart.org:8088/vehicle-positions</gtfsRealtimeFeedURI>
-	<url>http://realtime.prod.obahart.org:8088/vehicle-positions</url>
-		<!--  These are the values used for Irish Rail. -->
-        <!-- <minLongitude>-10.725</minLongitude>
-        <maxLongitude>-5.35</maxLongitude>
-        <minLatitude>51.35</minLatitude>
-        <maxLatitude>55.45</maxLatitude>
-         -->
-        <!--  defaults are for north america so only need this if we are not using data from there. -->
-        <!--  These are the values used for CAPMETRO in Austin, Texas. -->
-        <!-- <minLatitude>30.145125</minLatitude>
+                <url>http://realtime.prod.obahart.org:8088/vehicle-positions</url>
+        <!-- URL for GTFS realtime vechicle location stream -->
+               <!--  commented out for now for ease of use -->
+   <!--      <minLatitude>30.145125</minLatitude>   
         <maxLatitude>30.517681</maxLatitude>
-
+        
         <minLongitude>-98.072043</minLongitude>
-        <maxLongitude>-97.495917</maxLongitude>
-         -->
-
-        <feedPollingRateSecs>30</feedPollingRateSecs>
-
+        <maxLongitude>-97.495917</maxLongitude>   -->
     </avl>
-    <db>
-        <dbName>gohart</dbName>
-        <dbHost>localhosty:5432</dbHost>
-        <dbType>postgresql</dbType>
-        <dbUserName>postgres</dbUserName>
-        <dbPassword>transitclock</dbPassword>
-    </db>
     <hibernate>
-        <configFile>/home/wsgi/transitclock/config/hibernate.cfg.xml</configFile>        
+        <configFile>/home/wsgi/transitclock/config/hsql_hibernate.cfg.xml</configFile>
     </hibernate>
-    <web>
-    	<mapTileUrl>http://tile.openstreetmap.org/{z}/{x}/{y}.png</mapTileUrl>
-    	<mapTileCopyright>openstreetmap</mapTileCopyright>
-    </web>
 </transitime>
+
 ```
 _Setting up HSQL Hibernate Object-Relational Mapping (ORM)_
 ```
-sudo vim  ~/transitclock/config/postgres_hibernate.cfg.xml
+sudo vim  ~/transitclock/hsql_hibernate.cfg.xml
 ```
 Insert the Following:
 ```
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version = "1.0" encoding = "utf-8"?>
 <!DOCTYPE hibernate-configuration SYSTEM 
 "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
-
 <hibernate-configuration>
- <session-factory>
-   <!-- Specify where database being used -->
-   <property name="hibernate.dialect">
-      org.hibernate.dialect.PostgreSQLDialect
-   </property>
-   <property name="hibernate.connection.driver_class">
-      org.postgresql.Driver
-   </property>
-
-   <!-- Enable full SQL logging that also shows the
-        parameters being used. show_sql is not really
-        useful since it duplicates the output of the SQL.
-        format_sql makes sql more readable but takes up
-        more space. OK for now but should disable in the
-        future. use_sql_comments adds comments that might
-        be nice, but again, should probably be disabled
-        in the future. -->
-   <!-- <property name="show_sql">true</property> -->
-   <property name="format_sql">true</property> 
-   <property name="use_sql_comments">true</property> 
-
-   <!--  Configure the C3P0 db connection pooler. Setting any of the
-         following params tells Hibernate to use this pooler. It is 
-         important to use this one instead of the standard hibernate one
-         because the Hibernate one is not for use in production.
-         Documentation on the parameters for C3P0 can be found at
-         https://community.jboss.org/wiki/HowToConfigureTheC3P0ConnectionPool
-         and http://www.mchange.com/projects/c3p0/index.html#appendix_d -->
-   <!-- Default min_size is 1 but want to make sure that can have at
-        least a couple of db access happening simultaneously without
-        having to create an additional connection. -->
-   <property name="hibernate.c3p0.min_size">2</property>
-   <!-- Default max_size is 100 but that seems excessive -->
-   <property name="hibernate.c3p0.max_size">20</property>
-   <!-- Default timeout is 0s (forever) but want to reclaim connections 
-        if not used for more than 5 minutes so don't get too many 
-        connections. -->
-   <property name="hibernate.c3p0.timeout">300</property>
-   <!-- Default max_statements is 0 but since will be doing lots of logging
-        of data using the same query caching some prepared statements could
-        easily speed things up. --> 
-   <property name="hibernate.c3p0.max_statements">50</property>  
- 
-   <!-- When doing lots of writes, such as logging AVL data and other
-        such regularlly occurring data then want to batch the requests
-        to improve efficiency. Info online indicates that a value of
-        between 5 and 30 is best. So using 25. 
-
-        NOTE: when timed where program and db running on same laptop
-        setting batch_size to 25 actually hurt performance by a few
-        percent. Probably much more important when db is remote and
-        network traffic could bog down the thread that is writing. -->
-   <property name="hibernate.jdbc.batch_size">25</property>  
- 
-   <!-- Configure db settings. Currently commented out because this
-        can be done programmatically by HibernateUtils using
-        command line arguments so that some apps, like the 
-        website, can connect to multiple project dbs. But you can
-        uncomment this part and set the db parameters here. -->
-<!--
-   <property name="hibernate.connection.url">
-      jdbc:mysql://localhost/mbta
-   </property>
-   <property name="hibernate.connection.username">
-      root
-   </property>
-   <property name="hibernate.connection.password">
-      PASSWORD
-   </property>
--->
-
-   <!-- List of XML mapping files. Commented out because adding
-        the classes programatically via AnnoatedClassesList so
-        that when the classes change don't need to modify all
-        of the hibernate config files. -->
-   <!-- <mapping class="org.transitime.modules.structures.AVLReport"/>  -->
-
- </session-factory>
+   <session-factory>
+      <property name = "hibernate.dialect">
+         org.hibernate.dialect.MySQLDialect
+      </property>
+      <property name = "hibernate.connection.driver_class">
+         com.mysql.jdbc.Driver
+      </property>
+      <!-- Assume test is the database name -->
+      <property name = "hibernate.connection.url">
+         jdbc:mysql://localhost/gohart
+      </property>
+      <property name = "hibernate.connection.username">
+         gpscontrol
+      </property>
+      <property name = "hibernate.connection.password">
+         qazwsxedc
+      </property>
+      <!-- List of XML mapping files -->
+   </session-factory>
 </hibernate-configuration>
 ```
 _Setting up logbackGtfs.xml_
@@ -475,7 +338,18 @@ Insert the Following:
 
 </configuration>
 ```
-Export a variable:
+### Copy /home/wsgi/transitclock/data/gtfs_hart_old.zip
+
+### Processing GTFSFile
 ```
-export TRANSITCLOCK_PROPERTIES=/home/wsgi/transitclock/config/transitclockConfig.xml
+cd ~/transitclock
+java \
+-Xmx1024M \
+-Dtransitclock.logging.dir=/home/wsgi/transitclock/logs \
+-Dtransitclock.core.agencyId=gohart \
+-Dtransitclock.configFiles=/home/wsgi/transitclock/config/transitclockConfig.xml  \
+-Dlogback.configurationFile=/home/wsgi/transitclock/config/logbackGtfs.xml \
+-jar ./GtfsFileProcessor.jar \
+-gtfsZipFileName /home/wsgi/transitclock/data/gtfs_hart_old.zip \
+-maxTravelTimeSegmentLength 400
 ```
