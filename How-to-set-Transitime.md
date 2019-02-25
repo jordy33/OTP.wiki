@@ -254,14 +254,14 @@ Insert the Following:
 
     </avl>
     <db>
-        <dbName>GOHART</dbName>
+        <dbName>gohart</dbName>
         <dbHost>localhosty:5432</dbHost>
         <dbType>postgresql</dbType>
         <dbUserName>postgres</dbUserName>
         <dbPassword>transitclock</dbPassword>
     </db>
     <hibernate>
-        <configFile>/usr/local/transitclock/config/hibernate.cfg.xml</configFile>        
+        <configFile>/home/wsgi/transitclock/config/hibernate.cfg.xml</configFile>        
     </hibernate>
     <web>
     	<mapTileUrl>http://tile.openstreetmap.org/{z}/{x}/{y}.png</mapTileUrl>
