@@ -2,7 +2,7 @@
 Model	vCPU:	t2.small
 CPU Credits / hour:   12
 Mem (GiB):  2
-Storage  : 8Gb
+Storage  : 20Gb
 
 ### How to set Transitime
 
