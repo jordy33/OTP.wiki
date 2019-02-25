@@ -181,17 +181,17 @@ psql -h "127.0.0.1" -p "5432" -U postgres -c "SELECT EXTRACT(DAY FROM TIMESTAMP 
 ### Generate Schemes
 ```
 cd ~/transitclock/
-sudo java -jar ./SchemaGenerator.jar -p org.transitime.db.structs -o /usr/local/transitclock/db
+sudo java -jar ./SchemaGenerator.jar -p org.transitime.db.structs -o ~/transitclock/db
 
 ```
 
 ### Create Postgres Database and Tables with previously Schemes
 ```
 sudo -u postgres psql
-CREATE DATABASE rtp;
+CREATE DATABASE gohart;
 \q
-sudo -u postgres psql -d rtp -f ./ddl_postgres_org_transitime_db_structs.sql
-sudo -u postgres psql -d rtp -f ./ddl_postgres_org_transitime_db_webstructs.sql
+sudo -u postgres psql -d gohart -f ./ddl_postgres_org_transitime_db_structs.sql
+sudo -u postgres psql -d gohart -f ./ddl_postgres_org_transitime_db_webstructs.sql
 ```
 ### Importing GTFS static data using processGTFSFile.jar
 
@@ -474,4 +474,8 @@ Insert the Following:
   </root>
 
 </configuration>
+```
+Export a variable:
+```
+export TRANSITCLOCK_PROPERTIES=/home/wsgi/transitclock/config/transitclockConfig.xml
 ```
