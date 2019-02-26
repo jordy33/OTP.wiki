@@ -352,3 +352,40 @@ java \
 -gtfsZipFileName /home/wsgi/transitclock/data/google_transit.zip \
 -maxTravelTimeSegmentLength 400
 ```
+
+### Creating API KEY
+```
+java \
+-jar /usr/local/transitclock/CreateAPIKey.jar \
+-c "/home/wsgi/transitclock/config/transitclockConfig.xml" \
+-d "API Key" -e "jorgemacias@hotmail.com" -n "Jorge Macias" -p "123456" -u "http://transitime.dwim.mx"
+``` 
+
+Response:
+```
+ApiKey [applicationName=Jorge Macias, key=c724b1e1, applicationUrl=http://transitime.dwim.mx, email=jorgemacias@hotmail.com, phone=123456, description=API Key]
+```
+### Accesing Api keys from MySQL
+```
+mysql> select * from ApiKeys;
++-----------------+----------------+---------------------------+-------------+-------------------------+--------+
+| applicationName | applicationKey | applicationUrl            | description | email                   | phone  |
++-----------------+----------------+---------------------------+-------------+-------------------------+--------+
+| Jorge Macias    | c724b1e1       | http://transitime.dwim.mx | API Key     | jorgemacias@hotmail.com | 123456 |
++-----------------+----------------+---------------------------+-------------+-------------------------+--------+
+```
+
+### Creating WebAgency
+```
+java \
+-Xmx1024M \
+-Dtransitclock.core.agencyId=gohart \
+-Dtransitclock.logging.dir=/home/wsgi/transitclock/logs \
+-Dtransitclock.configFiles=/home/wsgi/transitclock/config/transitclockConfig.xml  \
+-jar ./Core.jar
+```
+
+### Import AVL 
+```
+COPY avlreports FROM '/usr/local/transitclock/data/avl.csv
+```
