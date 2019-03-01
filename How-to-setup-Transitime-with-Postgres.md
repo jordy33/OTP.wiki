@@ -56,15 +56,68 @@ You should navigate to tomcat
 ```
 http://localhost:8080/
 ```
-### Installing MySQL
+### Installing Posgres
 ```
-sudo apt install mysql-server
+sudo add-apt-repository "deb http://apt.postgresql.org/pub/repos/apt/ $(lsb_release -sc)-pgdg main"
+wget -q -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -
+sudo apt-get update
+sudo apt-get install postgresql-9.6
+sudo apt-get install -y postgresql-client
+sudo -u postgres psql
 ```
-Creating User
+Setup password for postgres:
 ```
-CREATE USER 'gpscontrol'@'localhost' IDENTIFIED BY 'qazwsxedc';
-GRANT ALL PRIVILEGES ON * . * TO 'gpscontrol'@'localhost';
+postgres=# \password
+Enter new password: transitclock
+Enter it again: transitclock
+postgres=# \q
 ```
+### Change postgress access:
+```
+sudo vim /etc/postgresql/9.6/main/pg_hba.conf
+```
+Change:
+```
+local   all             postgres                                peer
+```
+by:
+```
+local   all             postgres                                md5
+```
+Restart Postgres
+```
+sudo service postgresql restart
+```
+Check if works: 👍  
+```
+export PGPASSWORD=transitclock
+psql -U postgres -c "SELECT EXTRACT(DAY FROM TIMESTAMP '2001-02-16 20:38:40');"
+```
+
+Postgress parameters:
+```
+psql \
+	-h "Host" \
+	-p "port" \
+	-U "user" \
+	-d "database" \
+	-c "command"
+```
+By example:
+```
+psql -h "127.0.0.1" -p "5432" -U postgres -c "SELECT EXTRACT(DAY FROM TIMESTAMP '2001-02-16 20:38:40');"
+```
+
+
+### Create Postgres Database and Tables with previously Schemes
+```
+sudo -u postgres psql
+CREATE DATABASE gohart;
+\q
+sudo -u postgres psql -d gohart -f ./ddl_postgres_org_transitime_db_structs.sql
+sudo -u postgres psql -d gohart -f ./ddl_postgres_org_transitime_db_webstructs.sql
+```
+
 
 ### Installing json parser so we can read API key for CreateAPIKey output
 ```
@@ -142,16 +195,17 @@ cd db
 cp /tmp/*.sql .
 
 ```
-### Creating MySQL Database 
-mysql -u gpscontrol -p
+### Creating Postgres Database 
+sudo -u postgres psql
 ```
 create database gohart;
+\q
 ```
 ### Creating Tables with previously Schemes
 ```
 cd ~/transitclock/db
-mysql -u gpscontrol -p -D gohart < ddl_mysql_org_transitclock_db_structs.sql 
-mysql -u gpscontrol -p -D gohart < ddl_mysql_org_transitclock_db_webstructs.sql 
+sudo -u postgres psql -d gohart -f ./ddl_postgres_org_transitclock_db_structs.sql 
+sudo -u postgres psql -d gohart -f ./ddl_postgres_org_transitclock_db_webstructs.sql 
 ```
 ### Importing GTFS static data using processGTFSFile.jar
 
@@ -194,29 +248,89 @@ sudo vim  ~/transitclock/hsql_hibernate.cfg.xml
 ```
 Insert the Following:
 ```
-<?xml version = "1.0" encoding = "utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE hibernate-configuration SYSTEM 
 "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+
 <hibernate-configuration>
-   <session-factory>
-      <property name = "hibernate.dialect">
-         org.hibernate.dialect.MySQLDialect
-      </property>
-      <property name = "hibernate.connection.driver_class">
-         com.mysql.jdbc.Driver
-      </property>
-      <!-- Assume test is the database name -->
-      <property name = "hibernate.connection.url">
-         jdbc:mysql://localhost/gohart
-      </property>
-      <property name = "hibernate.connection.username">
-         gpscontrol
-      </property>
-      <property name = "hibernate.connection.password">
-         qazwsxedc
-      </property>
-      <!-- List of XML mapping files -->
-   </session-factory>
+ <session-factory>
+   <!-- Specify where database being used -->
+   <property name="hibernate.dialect">
+      org.hibernate.dialect.PostgreSQLDialect
+   </property>
+   <property name="hibernate.connection.driver_class">
+      org.postgresql.Driver
+   </property>
+
+   <!-- Enable full SQL logging that also shows the
+        parameters being used. show_sql is not really
+        useful since it duplicates the output of the SQL.
+        format_sql makes sql more readable but takes up
+        more space. OK for now but should disable in the
+        future. use_sql_comments adds comments that might
+        be nice, but again, should probably be disabled
+        in the future. -->
+   <!-- <property name="show_sql">true</property> -->
+   <property name="format_sql">true</property> 
+   <property name="use_sql_comments">true</property> 
+
+   <!--  Configure the C3P0 db connection pooler. Setting any of the
+         following params tells Hibernate to use this pooler. It is 
+         important to use this one instead of the standard hibernate one
+         because the Hibernate one is not for use in production.
+         Documentation on the parameters for C3P0 can be found at
+         https://community.jboss.org/wiki/HowToConfigureTheC3P0ConnectionPool
+         and http://www.mchange.com/projects/c3p0/index.html#appendix_d -->
+   <!-- Default min_size is 1 but want to make sure that can have at
+        least a couple of db access happening simultaneously without
+        having to create an additional connection. -->
+   <property name="hibernate.c3p0.min_size">2</property>
+   <!-- Default max_size is 100 but that seems excessive -->
+   <property name="hibernate.c3p0.max_size">20</property>
+   <!-- Default timeout is 0s (forever) but want to reclaim connections 
+        if not used for more than 5 minutes so don't get too many 
+        connections. -->
+   <property name="hibernate.c3p0.timeout">300</property>
+   <!-- Default max_statements is 0 but since will be doing lots of logging
+        of data using the same query caching some prepared statements could
+        easily speed things up. --> 
+   <property name="hibernate.c3p0.max_statements">50</property>  
+ 
+   <!-- When doing lots of writes, such as logging AVL data and other
+        such regularlly occurring data then want to batch the requests
+        to improve efficiency. Info online indicates that a value of
+        between 5 and 30 is best. So using 25. 
+
+        NOTE: when timed where program and db running on same laptop
+        setting batch_size to 25 actually hurt performance by a few
+        percent. Probably much more important when db is remote and
+        network traffic could bog down the thread that is writing. -->
+   <property name="hibernate.jdbc.batch_size">25</property>  
+ 
+   <!-- Configure db settings. Currently commented out because this
+        can be done programmatically by HibernateUtils using
+        command line arguments so that some apps, like the 
+        website, can connect to multiple project dbs. But you can
+        uncomment this part and set the db parameters here. -->
+
+   <property name="hibernate.connection.url">
+      jdbc:postgresql://localhost:5432/gohart
+   </property>
+   <property name="hibernate.connection.username">
+      postgres
+   </property>
+   <property name="hibernate.connection.password">
+      transitclock
+   </property>
+
+
+   <!-- List of XML mapping files. Commented out because adding
+        the classes programatically via AnnoatedClassesList so
+        that when the classes change don't need to modify all
+        of the hibernate config files. -->
+   <!-- <mapping class="org.transitime.modules.structures.AVLReport"/>  -->
+
+ </session-factory>
 </hibernate-configuration>
 ```
 _Setting up logbackGtfs.xml_
@@ -356,23 +470,28 @@ java \
 ### Creating API KEY
 ```
 java \
+-Dtransitclock.logging.dir=/home/wsgi/transitclock/logs \
 -jar /usr/local/transitclock/CreateAPIKey.jar \
 -c "/home/wsgi/transitclock/config/transitclockConfig.xml" \
--d "API Key" -e "jorgemacias@hotmail.com" -n "Jorge Macias" -p "123456" -u "http://transitime.dwim.mx"
+-d "API Key" -e "jorgemacias@hotmail.com" -n "Jorge Macias" -p "525548885144" -u "http://transitime.dwim.mx"
 ``` 
 
 Response:
 ```
 ApiKey [applicationName=Jorge Macias, key=c724b1e1, applicationUrl=http://transitime.dwim.mx, email=jorgemacias@hotmail.com, phone=123456, description=API Key]
 ```
-### Accesing Api keys from MySQL
+### Accesing Api keys from postgres
 ```
-mysql> select * from ApiKeys;
-+-----------------+----------------+---------------------------+-------------+-------------------------+--------+
-| applicationName | applicationKey | applicationUrl            | description | email                   | phone  |
-+-----------------+----------------+---------------------------+-------------+-------------------------+--------+
-| Jorge Macias    | c724b1e1       | http://transitime.dwim.mx | API Key     | jorgemacias@hotmail.com | 123456 |
-+-----------------+----------------+---------------------------+-------------+-------------------------+--------+
+\l
+\c gohart
+\dt
+select * from ApiKeys;
+```
+Result
+```
+ applicationname | applicationkey |      applicationurl       | description |          email          |    phone     
+-----------------+----------------+---------------------------+-------------+-------------------------+--------------
+ Jorge Macias    | c724b1e1       | http://transitime.dwim.mx | API Key     | jorgemacias@hotmail.com | 525548885144
 ```
 
 ### Creating WebAgency
