@@ -512,3 +512,21 @@ java \
 ```
 COPY avlreports FROM '/usr/local/transitclock/data/avl.csv
 ```
+
+### Create Web Agency
+```
+cd /home/wsgi/transitime/transitclockWebapp
+mvn install -DskipTests -Dtransitclock.configFiles=/home/wsgi/transitclock/config/transitclockConfig.xml
+```
+
+```
+java \
+-Xmx1024M \
+-Dtransitclock.logging.dir=/home/wsgi/transitclock/logs \
+-Dtransitclock.configFiles=/home/wsgi/transitclock/config/hsql_hibernate.cfg.xml  \
+-Dtransitclock.core.agencyId=02 \
+-Dtransitclock.db.dbType=postgresql \
+-Dtransitclock.db.dbHost=localhost:5432 \
+-Dtransitclock.db.dbUserName=postgres \
+-jar ./CreateWebAgency.jar  02 ip-172-31-46-96 gohart postgresql localhost:5432 postgres transitclock
+```
