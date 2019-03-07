@@ -496,12 +496,13 @@ Result
 
 ### Creating WebAgency
 ```
+cd ~/transitclock
 java \
 -Xmx1024M \
 -Dtransitclock.core.agencyId=gohart \
 -Dtransitclock.logging.dir=/home/wsgi/transitclock/logs \
 -Dtransitclock.configFiles=/home/wsgi/transitclock/config/transitclockConfig.xml  \
--jar ./Core.jar
+-jar ./Core.jar 02 ip-172-31-46-96 gohart postgresql localhost:5432 postgres transitclock
 ```
 
 ### Import AVL 
