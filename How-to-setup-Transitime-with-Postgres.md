@@ -552,6 +552,7 @@ ApiKey [applicationName=02, key=7af35040, applicationUrl=http://transitime.dwim.
 ```
 ### Accesing Api keys from postgres
 ```
+sudo -u postgres psql
 \l
 \c gohart
 \dt
@@ -561,9 +562,13 @@ Result
 ```
  applicationname | applicationkey |      applicationurl       | description |          email          |    phone     
 -----------------+----------------+---------------------------+-------------+-------------------------+--------------
- 02    | 7af35040       | http://transitime.dwim.mx | API Key     | jorgemacias@hotmail.com | 525548885144
+ Jorge Macias    | c724b1e1       | http://transitime.dwim.mx | API Key     | jorgemacias@hotmail.com | 525548885144
+ 02              | 7af35040       | http://transitime.dwim.mx | API Key     | jorgemacias@hotmail.com | 525548885144
+ gohart          | bed5097f       | http://transitime.dwim.mx | API Key     | jorgemacias@hotmail.com | 525548885144
+
 ```
 ### Creating API
+This server talks to core using RMI calls to get the information to support the REST service calls.
 This is the web API for TheTransitClock and can be built by
 ```
 cd ~/transitime/transitclockApi
