@@ -67,6 +67,10 @@ sudo cp mysql-connector-java-5.1.47 /usr/local/tomcat/lib/.
 ```
 
 ### Configuring server.xml
+```
+cd /home/wsgi/transitime/transitclock/src/main/resources/tomcat/config
+sudo cp ./server.xml /usr/local/tomcat/conf/server.xml 
+```
 sudo vim /usr/local/tomcat/conf/server.xml
 ```
   <GlobalNamingResources>
