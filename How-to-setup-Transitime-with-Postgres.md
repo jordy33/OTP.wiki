@@ -594,12 +594,13 @@ The transitclockConfig.xml file in turn is used to specify the location of the d
 You will also need to configure the key for accessing the transitclockApi in the template/includes.jsp file. You can use the CreateAPIKey application in TheTransitClock to create a test/demo key. This you may already have done as part of the setup of transitclockApi.
 
 export APIKEY=7af35040
-export JAVA_OPTS="-Dtransitime.apikey=7af35040"
+export JAVA_OPTS='-Dtransitime.apikey=7af35040'
 ### Running Transit Clock
 ```
 cd ~/transitclock
 java \
 -Xmx1024M \
+-Dtransitclock.timezone=CST \
 -Dtransitclock.logging.dir=/home/wsgi/transitclock/logs \
 -Dtransitclock.configFiles=/home/wsgi/transitclock/config/transitclockConfig.xml  \
 -Dtransitclock.core.agencyId=02 \
