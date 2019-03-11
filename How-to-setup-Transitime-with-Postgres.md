@@ -493,22 +493,34 @@ Result
 -----------------+----------------+---------------------------+-------------+-------------------------+--------------
  Jorge Macias    | c724b1e1       | http://transitime.dwim.mx | API Key     | jorgemacias@hotmail.com | 525548885144
 ```
-
+### Creating API
+This is the web API for TheTransitClock and can be built by
+```
+cd ~/transitime/transitclockApi
+mvn install -Dtransitclock.configFiles=/home/wsgi/transitclock/config/transitclockConfig.xml
+cd target
+sudo cp api.war /usr/local/tomcat/webapps/.
+```
 ### Creating WebAgency
+This is the web application for TheTransitClock and can be built by
 ```
-cd ~/transitclock
-java \
--Xmx1024M \
--Dtransitclock.logging.dir=/home/wsgi/transitclock/logs \
--Dtransitclock.configFiles=/home/wsgi/transitclock/config/transitclockConfig.xml  \
--Dtransitclock.core.agencyId=02 \
--Dtransitclock.db.dbType=postgresql \
--Dtransitclock.db.dbHost=localhost:5432 \
--Dtransitclock.db.dbUserName=postgres \
--jar ./Core.jar 02 ip-172-31-46-96 gohart postgresql localhost:5432 postgres transitclock
+cd ~/transitime/transitclockWebapp
+mvn install -Dtransitclock.configFiles=/home/wsgi/transitclock/config/transitclockConfig.xml
+cd target
+sudo cp web.war /usr/local/tomcat/webapps/.
 ```
+This produces a war file for deployment web.war in the target directory.
+You will need to configure the location of the transitclockConfig.xml file as a command line argument:
 
-### Import AVL 
+The exact place to do this depends on how you're running TheTransitClock. In Eclipse, add this as a VM argument in the run configuration for Tomcat. In a bash script, add it to CATALINA_OPTS before Tomcat starts up.
+
+The transitclockConfig.xml file in turn is used to specify the location of the database and the hibernate file.
+
+You will also need to configure the key for accessing the transitclockApi in the template/includes.jsp file. You can use the CreateAPIKey application in TheTransitClock to create a test/demo key. This you may already have done as part of the setup of transitclockApi.
+
+export APIKEY=c724b1e1
+
+## Import AVL 
 ```
 COPY avlreports FROM '/usr/local/transitclock/data/avl.csv
 ```
