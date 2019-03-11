@@ -590,7 +590,19 @@ You will also need to configure the key for accessing the transitclockApi in the
 
 export APIKEY=7af35040
 export JAVA_OPTS="-Dtransitime.apikey=7af35040"
-
+### Running Transit Clock
+```
+cd ~/transitclock
+java \
+-Xmx1024M \
+-Dtransitclock.logging.dir=/home/wsgi/transitclock/logs \
+-Dtransitclock.configFiles=/home/wsgi/transitclock/config/transitclockConfig.xml  \
+-Dtransitclock.core.agencyId=02 \
+-Dtransitclock.db.dbType=postgresql \
+-Dtransitclock.db.dbHost=localhost:5432 \
+-Dtransitclock.db.dbUserName=postgres \
+-jar ./Core.jar 02 ip-172-31-46-96 gohart postgresql localhost:5432 postgres transitclock
+```
 ## Import AVL 
 ```
 COPY avlreports FROM '/usr/local/transitclock/data/avl.csv
