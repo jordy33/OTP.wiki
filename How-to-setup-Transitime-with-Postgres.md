@@ -246,27 +246,69 @@ Insert the Following:
 ```
 <?xml version="1.0" encoding="UTF-8"?>
 <transitime>
- <modules>
-        <optionalModulesList>org.transitclock.avl.GtfsRealtimeModule</optionalModulesList>
+    <modules>
+        <!-- <optionalModulesList>org.transitime.core.schedBasedPreds.SchedBasedPredsModule;org.transitime.avl.GtfsRealtimeModule</optionalModulesList> -->
+        <!-- GtfsRealtimeModule read a GTFS vehicle location feed as the source of AVL data. -->
+        <!-- PredictionAccuracyModule is used to store the transiTime prediction and record their accuracy. Look in class for comments explaining detail. -->
+        <!-- GTFSRealtimePredictionAccuracyModule is used to store an alternative source of predictions and again record there accuracy based on actual arrival/departure times -->
+        <optionalModulesList>org.transitime.avl.GtfsRealtimeModule;org.transitime.core.predAccuracy.PredictionAccuracyModule;org.transitime.core.predAccuracy.gtfsrt.GTFSRealtimePredictionAccuracyModule</optionalModulesList>
     </modules>
-    <autoBlockAssigner><autoAssignerEnabled>true</autoAssignerEnabled></autoBlockAssigner>
+    <gtfs>
+        <routeIdFilterRegEx>2</routeIdFilterRegEx>
+    </gtfs>
+    <predAccuracy>
+        <pollingRateMsec>240000</pollingRateMsec>
+        <!-- This value is used by GTFSRealtimePredictionAccuracyModule to pick up feed to compare against transitime feed -->
+        <gtfsTripUpdateUrl>http://realtime.prod.obahart.org:8088/trip-updates</gtfsTripUpdateUrl>
+    </predAccuracy>
+
+    <autoBlockAssigner>
+                <autoAssignerEnabled>true</autoAssignerEnabled>
+                <ignoreAvlAssignments>false</ignoreAvlAssignments>
+                <allowableEarlySeconds>600</allowableEarlySeconds>
+                <allowableLateSeconds>600</allowableLateSeconds>
+    </autoBlockAssigner>
     <core>
-        <agencyId>02</agencyId>
+        <predictionGeneratorClass>org.transitime.core.predictiongenerator.kalman.KalmanPredictionGeneratorImpl</predictionGeneratorClass>
+        <maxDistanceFromSegment>30000</maxDistanceFromSegment>
+        <holdingTimeGeneratorClass></holdingTimeGeneratorClass>
     </core>
     <avl>
-        <gtfsRealtimeFeedURI>http://realtime.prod.obahart.org:8088/vehicle-positions</gtfsRealtimeFeedURI>
-                <url>http://realtime.prod.obahart.org:8088/vehicle-positions</url>
-        <!-- URL for GTFS realtime vechicle location stream -->
-               <!--  commented out for now for ease of use -->
-   <!--      <minLatitude>30.145125</minLatitude>   
+        <!-- URL for GTFS realtime vechicle location stream. Changed name in versions do use both for the moment. -->
+        <gtfsRealtimeFeedURI>GTFSRTVEHICLEPOSITIONS</gtfsRealtimeFeedURI>
+                <url>GTFSRTVEHICLEPOSITIONS</url>
+                <!--  These are the values used for Irish Rail. -->
+        <!-- <minLongitude>-10.725</minLongitude>
+        <maxLongitude>-5.35</maxLongitude>
+        <minLatitude>51.35</minLatitude>
+        <maxLatitude>55.45</maxLatitude>
+         -->
+        <!--  defaults are for north america so only need this if we are not using data from there. -->
+        <!--  These are the values used for CAPMETRO in Austin, Texas. -->
+        <!-- <minLatitude>30.145125</minLatitude>
         <maxLatitude>30.517681</maxLatitude>
-        
+
         <minLongitude>-98.072043</minLongitude>
-        <maxLongitude>-97.495917</maxLongitude>   -->
+        <maxLongitude>-97.495917</maxLongitude>
+         -->
+
+        <feedPollingRateSecs>30</feedPollingRateSecs>
+
     </avl>
+    <db>
+        <dbName>gohart</dbName>
+        <dbHost>localhost:5432</dbHost>
+        <dbType>postgresql</dbType>
+        <dbUserName>postgres</dbUserName>
+        <dbPassword>transitclock</dbPassword>
+    </db>
     <hibernate>
-        <configFile>/home/wsgi/transitclock/config/hsql_hibernate.cfg.xml</configFile>
+        <configFile>/usr/local/transitclock/config/hibernate.cfg.xml</configFile>
     </hibernate>
+<web>
+        <mapTileUrl>http://tile.openstreetmap.org/{z}/{x}/{y}.png</mapTileUrl>
+        <mapTileCopyright>openstreetmap</mapTileCopyright>
+    </web>
 </transitime>
 
 ```
@@ -501,7 +543,7 @@ java \
 -Dtransitclock.logging.dir=/home/wsgi/transitclock/logs \
 -jar /home/wsgi/transitclock/CreateAPIKey.jar  \
 -c "/home/wsgi/transitclock/config/transitclockConfig.xml" \
--d "API Key" -e "jorgemacias@hotmail.com" -n "02" -p "525548885144" -u "http://transitime.dwim.mx"
+-d "API Key" -e "jorgemacias@hotmail.com" -n "gohart" -p "525548885144" -u "http://transitime.dwim.mx"
 ``` 
 
 Response:
@@ -519,7 +561,7 @@ Result
 ```
  applicationname | applicationkey |      applicationurl       | description |          email          |    phone     
 -----------------+----------------+---------------------------+-------------+-------------------------+--------------
- Jorge Macias    | c724b1e1       | http://transitime.dwim.mx | API Key     | jorgemacias@hotmail.com | 525548885144
+ 02    | 7af35040       | http://transitime.dwim.mx | API Key     | jorgemacias@hotmail.com | 525548885144
 ```
 ### Creating API
 This is the web API for TheTransitClock and can be built by
@@ -546,28 +588,13 @@ The transitclockConfig.xml file in turn is used to specify the location of the d
 
 You will also need to configure the key for accessing the transitclockApi in the template/includes.jsp file. You can use the CreateAPIKey application in TheTransitClock to create a test/demo key. This you may already have done as part of the setup of transitclockApi.
 
-export APIKEY=c724b1e1
-export JAVA_OPTS="-Dtransitime.apikey=c724b1e1"
+export APIKEY=7af35040
+export JAVA_OPTS="-Dtransitime.apikey=7af35040"
 
 ## Import AVL 
 ```
 COPY avlreports FROM '/usr/local/transitclock/data/avl.csv
 ```
 
-### Create Web Agency
-```
-cd /home/wsgi/transitime/transitclockWebapp
-mvn install -DskipTests -Dtransitclock.configFiles=/home/wsgi/transitclock/config/transitclockConfig.xml
-```
 
-```
-java \
--Xmx1024M \
--Dtransitclock.logging.dir=/home/wsgi/transitclock/logs \
--Dtransitclock.configFiles=/home/wsgi/transitclock/config/hsql_hibernate.cfg.xml  \
--Dtransitclock.core.agencyId=02 \
--Dtransitclock.db.dbType=postgresql \
--Dtransitclock.db.dbHost=localhost:5432 \
--Dtransitclock.db.dbUserName=postgres \
--jar ./CreateWebAgency.jar  02 ip-172-31-46-96 gohart postgresql localhost:5432 postgres transitclock
-```
+
