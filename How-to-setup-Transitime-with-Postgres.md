@@ -499,14 +499,14 @@ java \
 ```
 java \
 -Dtransitclock.logging.dir=/home/wsgi/transitclock/logs \
--jar /usr/local/transitclock/CreateAPIKey.jar \
+-jar /home/wsgi/transitclock/CreateAPIKey.jar  \
 -c "/home/wsgi/transitclock/config/transitclockConfig.xml" \
--d "API Key" -e "jorgemacias@hotmail.com" -n "Jorge Macias" -p "525548885144" -u "http://transitime.dwim.mx"
+-d "API Key" -e "jorgemacias@hotmail.com" -n "02" -p "525548885144" -u "http://transitime.dwim.mx"
 ``` 
 
 Response:
 ```
-ApiKey [applicationName=Jorge Macias, key=c724b1e1, applicationUrl=http://transitime.dwim.mx, email=jorgemacias@hotmail.com, phone=123456, description=API Key]
+ApiKey [applicationName=02, key=7af35040, applicationUrl=http://transitime.dwim.mx, email=jorgemacias@hotmail.com, phone=525548885144, description=API Key]
 ```
 ### Accesing Api keys from postgres
 ```
