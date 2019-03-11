@@ -56,6 +56,34 @@ You should navigate to tomcat
 ```
 http://localhost:8080/
 ```
+### Installing Drivers
+```
+cd /tmp
+wget https://jdbc.postgresql.org/download/postgresql-42.2.5.jar
+sudo cp postgresql-42.2.5.jar  /usr/local/tomcat/lib/.
+wget https://dev.mysql.com/get/Downloads/Connector-J/mysql-connector-java-5.1.47.tar.gz
+tar -xvf mysql-connector-java-5.1.47.tar.gz
+sudo cp mysql-connector-java-5.1.47 /usr/local/tomcat/lib/.
+```
+
+### Configuring server.xml
+sudo vim /usr/local/tomcat/conf/server.xml
+```
+  <GlobalNamingResources>
+    <!-- Editable user database that can also be used by
+         UserDatabaseRealm to authenticate users
+    -->
+    <Resource name="UserDatabase" auth="Container"
+              type="org.apache.catalina.UserDatabase"
+              description="User database that can be updated and saved"
+              factory="org.apache.catalina.users.MemoryUserDatabaseFactory"
+              pathname="conf/tomcat-users.xml" />
+<Resource name="jdbc/postgres" auth="Container"
+      type="javax.sql.DataSource" driverClassName="org.postgresql.Driver"
+      url="jdbc:postgresql://127.0.0.1:5432/gohart"
+      username="postgres" password="transitclock" maxTotal="20" maxIdle="10" maxWaitMillis="-1"/>
+  </GlobalNamingResources>
+```
 ### Installing Posgres
 ```
 sudo add-apt-repository "deb http://apt.postgresql.org/pub/repos/apt/ $(lsb_release -sc)-pgdg main"
@@ -519,6 +547,7 @@ The transitclockConfig.xml file in turn is used to specify the location of the d
 You will also need to configure the key for accessing the transitclockApi in the template/includes.jsp file. You can use the CreateAPIKey application in TheTransitClock to create a test/demo key. This you may already have done as part of the setup of transitclockApi.
 
 export APIKEY=c724b1e1
+export JAVA_OPTS="-Dtransitime.apikey=c724b1e1"
 
 ## Import AVL 
 ```
