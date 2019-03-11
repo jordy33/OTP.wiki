@@ -155,12 +155,20 @@ chmod +x ./jq
 sudo cp jq /usr/bin/
 ```
 
+
 ### Compile Transitime:
 ```
 cd ~
 git clone https://github.com/TheTransitClock/transitime.git
 cd transitime
+```
+### Configure Transitime:
+sudo vim ~ /home/wsgi/transitime/transitclock/src/main/resources
+```
+<diskStore path="/home/wsgi/transitime/transitclock/cache" />
+```
 # to Compile all the project
+```
 mvn install -DskipTests
 ```
 It should reply:
@@ -595,6 +603,8 @@ You will also need to configure the key for accessing the transitclockApi in the
 
 export APIKEY=7af35040
 export JAVA_OPTS='-Dtransitime.apikey=7af35040'
+
+
 ### Running Transit Clock
 ```
 cd ~/transitclock
